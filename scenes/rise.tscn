@@ -1,35 +1,79 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/rise_grant.gd" id="1_grant"]
+[ext_resource type="Script" path="res://scripts/walker_look.gd" id="2_look"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="3_hud"]
+[ext_resource type="PackedScene" path="res://assets/kaykit_platformer/platform_6x6x1_green.gltf" id="4_deck"]
+[ext_resource type="PackedScene" path="res://assets/kaykit_platformer/platform_2x2x1_red.gltf" id="5_red"]
+[ext_resource type="PackedScene" path="res://assets/kaykit_platformer/pillar_2x2x8.gltf" id="6_pillar"]
+[ext_resource type="PackedScene" path="res://assets/kaykit_adventurers/Knight.glb" id="7_knight"]
+
+[sub_resource type="ProceduralSkyMaterial" id="S1"]
+sky_top_color = Color(0.2, 0.22, 0.55, 1)
+sky_horizon_color = Color(0.66, 0.6, 0.86, 1)
+ground_bottom_color = Color(0.48, 0.44, 0.74, 1)
+ground_horizon_color = Color(0.66, 0.6, 0.86, 1)
+
+[sub_resource type="Sky" id="S2"]
+sky_material = SubResource("S1")
 
 [sub_resource type="Environment" id="R1"]
-background_mode = 1
-ambient_light_source = 2
-ambient_light_energy = 0.55
-ambient_light_color = Color(0.62, 0.66, 0.72, 1)
+background_mode = 2
+sky = SubResource("S2")
+ambient_light_source = 3
+ambient_light_energy = 0.6
+glow_enabled = true
+glow_intensity = 0.5
+fog_enabled = true
+fog_light_color = Color(0.62, 0.58, 0.84, 1)
+fog_density = 0.004
+fog_sky_affect = 0.0
 
-[sub_resource type="BoxMesh" id="R2"]
-size = Vector3(10, 0.2, 10)
 [sub_resource type="BoxShape3D" id="R3"]
 size = Vector3(10, 0.2, 10)
-[sub_resource type="BoxMesh" id="R4"]
-size = Vector3(1, 1, 1)
 
 [node name="Follow" type="Node3D"]
 script = ExtResource("1_grant")
+
 [node name="SunLamp" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, 32, 0)
+light_color = Color(1, 0.94, 0.86, 1)
+light_energy = 1.2
+shadow_enabled = true
+
 [node name="SkyFill" type="WorldEnvironment" parent="."]
 environment = SubResource("R1")
+
 [node name="RigEye" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 8)
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.258819, 0, -0.258819, 0.9659258, 0, 4, 8)
 current = true
+
 [node name="Deck" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
-[node name="DeckMesh" type="MeshInstance3D" parent="Deck"]
-mesh = SubResource("R2")
+
+[node name="DeckArt" parent="Deck" instance=ExtResource("4_deck")]
+transform = Transform3D(1.6666666, 0, 0, 0, 0.2, 0, 0, 0, 1.6666666, 0, -0.1, 0)
+
+[node name="DeckPillar" parent="Deck" instance=ExtResource("6_pillar")]
+transform = Transform3D(3, 0, 0, 0, 1, 0, 0, 0, 3, 0, -8.1, 0)
+
 [node name="DeckHit" type="CollisionShape3D" parent="Deck"]
 shape = SubResource("R3")
-[node name="HighStep" type="MeshInstance3D" parent="."]
+
+[node name="HighStep" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -2)
-mesh = SubResource("R4")
+
+[node name="HighStepArt" parent="HighStep" instance=ExtResource("5_red")]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, -0.5, 0)
+
+[node name="Look" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
+script = ExtResource("2_look")
+
+[node name="Knight" parent="Look" instance=ExtResource("7_knight")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("3_hud")
+title = "Rise"
+hint = "Next scene: build your level here"
